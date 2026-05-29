@@ -1,0 +1,65 @@
+[
+  {
+    "nombre": "Valeria Méndez",
+    "contacto": "valeria.mendez@auraestetica.mx",
+    "telefono": "+52 844 111 2222",
+    "rol": "Cosmetóloga / Esteticista",
+    "alias": "Val",
+    "rating": 4.9,
+    "permiso": "Alto"
+  },
+  {
+    "nombre": "Camila Rojas",
+    "contacto": "camila.rojas@auraestetica.mx",
+    "telefono": "+52 844 222 3333",
+    "rol": "Esteticista Facial",
+    "alias": "Cami",
+    "rating": 4.8,
+    "permiso": "Básico"
+  },
+  {
+    "nombre": "Daniela Herrera",
+    "contacto": "daniela.herrera@auraestetica.mx",
+    "telefono": "+52 844 333 4444",
+    "rol": "Masajista Profesional",
+    "alias": "Dani",
+    "rating": 5.0,
+    "permiso": "Básico"
+  },
+  {
+    "nombre": "Fernanda Castillo",
+    "contacto": "fernanda.castillo@auraestetica.mx",
+    "telefono": "+52 844 444 5555",
+    "rol": "Nail Artist / Manicurista",
+    "alias": "Fer",
+    "rating": 4.7,
+    "permiso": "Básico"
+  },
+  {
+    "nombre": "Lucía Navarro",
+    "contacto": "lucia.navarro@auraestetica.mx",
+    "telefono": "+52 844 555 6666",
+    "rol": "Esteticista Corporal",
+    "alias": "Lu",
+    "rating": 4.9,
+    "permiso": "Básico"
+  },
+  {
+    "nombre": "Mariana Vega",
+    "contacto": "mariana.vega@auraestetica.mx",
+    "telefono": "+52 844 666 7777",
+    "rol": "MakeUp Artist",
+    "alias": "Mari",
+    "rating": 4.8,
+    "permiso": "Básico"
+  },
+  {
+    "nombre": "Gabriela Ortiz",
+    "contacto": "gabriela.ortiz@auraestetica.mx",
+    "telefono": "+52 844 777 8888",
+    "rol": "Especialista en Pestañas y Cejas",
+    "alias": "Gaby",
+    "rating": 5.0,
+    "permiso": "Básico"
+  }
+]

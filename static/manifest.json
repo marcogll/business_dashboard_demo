@@ -1,0 +1,18 @@
+{
+  "name": "Beauty & Spa Dashboard",
+  "short_name": "Aura",
+  "description": "Dashboard de gestión para Aura Estética & Spa",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0054a6",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/static/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

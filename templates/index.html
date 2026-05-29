@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Beauty">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<title>Beauty & Spa — Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/index.min.js"></script>
+<script>
+  (() => {
+    const preference = localStorage.getItem("aura-theme") || "system";
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.themeMode = preference;
+    document.documentElement.dataset.theme = preference === "system" ? (systemDark ? "dark" : "light") : preference;
+  })();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <img src="/static/logo.svg" alt="Beauty" class="sidebar-logo-img">
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" role="button" tabindex="0" data-page="dashboard"><i class="ph-bold ph-chart-pie-slice"></i><span> Dashboard</span></div>
+    <div class="nav-item" role="button" tabindex="0" data-page="citas"><i class="ph-bold ph-calendar-blank"></i><span> Citas</span></div>
+    <div class="nav-item" role="button" tabindex="0" data-page="clientes"><i class="ph-bold ph-users-three"></i><span> Clientes</span></div>
+    <div class="nav-item" role="button" tabindex="0" data-page="staff"><i class="ph-bold ph-user-circle"></i><span> Staff</span></div>
+    <div class="nav-item" role="button" tabindex="0" data-page="salon"><i class="ph-bold ph-storefront"></i><span> Salón</span></div>
+    <div class="nav-item" role="button" tabindex="0" data-page="sucursales"><i class="ph-bold ph-buildings"></i><span> Sucursales</span></div>
+    <div class="nav-item" role="button" tabindex="0" data-page="ventas"><i class="ph-bold ph-currency-dollar"></i><span> Ventas</span></div>
+    <div class="nav-item" role="button" tabindex="0" data-page="comisiones"><i class="ph-bold ph-percent"></i><span> Comisiones</span></div>
+    <div class="nav-item" role="button" tabindex="0" data-page="rentabilidad"><i class="ph-bold ph-trend-up"></i><span> Rentabilidad</span></div>
+    <div class="nav-item" role="button" tabindex="0" data-page="inventario"><i class="ph-bold ph-squares-four"></i><span> Recursos / Estaciones</span></div>
+    <div class="sidebar-divider"></div>
+    <div class="nav-item" role="button" tabindex="0" data-page="reportes"><i class="ph-bold ph-file-text"></i><span> Reportes</span></div>
+    <div class="nav-item" role="button" tabindex="0" data-page="config"><i class="ph-bold ph-gear"></i><span> Configuración</span></div>
+  </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-theme-switch" id="sidebar-theme-switch" role="group" aria-label="Tema">
+        <button class="sidebar-theme-option" data-theme-option="light" title="Tema claro" aria-label="Tema claro"><i class="ph-bold ph-sun"></i></button>
+        <button class="sidebar-theme-option" data-theme-option="dark" title="Tema oscuro" aria-label="Tema oscuro"><i class="ph-bold ph-moon"></i></button>
+        <button class="sidebar-theme-option" data-theme-option="system" title="Usar tema del sistema" aria-label="Usar tema del sistema"><i class="ph-bold ph-desktop"></i></button>
+      </div>
+      <div class="nav-item collapse-btn" onclick="toggleCollapse()" title="Colapsar sidebar">
+        <i class="ph-bold ph-sidebar-simple"></i><span>Colapsar</span>
+      </div>
+      <div class="nav-item user-info">
+        <div class="avatar">MC</div>
+        <div><div class="user-name">Marco</div><div class="user-role">Administrador</div></div>
+      </div>
+    </div>
+</aside>
+
+<div class="main">
+  <header class="header">
+    <div class="header-left">
+      <button class="hamburger-btn" aria-label="Menú"><i class="ph-bold ph-list"></i></button>
+      <div class="header-title" id="header-title">Dashboard</div>
+    </div>
+    <div class="header-right">
+      <div class="theme-switch" id="theme-switch" role="group" aria-label="Tema">
+        <button class="theme-option" data-theme-option="light" title="Tema claro" aria-label="Tema claro"><i class="ph-bold ph-sun"></i></button>
+        <button class="theme-option" data-theme-option="dark" title="Tema oscuro" aria-label="Tema oscuro"><i class="ph-bold ph-moon"></i></button>
+        <button class="theme-option" data-theme-option="system" title="Usar tema del sistema" aria-label="Usar tema del sistema"><i class="ph-bold ph-desktop"></i></button>
+      </div>
+      <button class="header-btn"><i class="ph-bold ph-bell"></i><span class="dot"></span></button>
+      <div class="data-cutoff" title="Fecha más reciente en la data cargada">
+        <i class="ph-bold ph-calendar-check"></i>
+        <span>Corte</span>
+        <strong id="data-cutoff">--</strong>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- FILTERS (global) -->
+    <div class="filters-bar" id="global-filters">
+      <div class="filter-group"><label>Año</label><select class="filter-select" id="filter-year"></select></div>
+      <div class="filter-divider"></div>
+      <div class="filter-group"><label>Mes</label><select class="filter-select" id="filter-month"><option value="">Todos</option></select></div>
+      <div class="filter-divider"></div>
+      <div class="filter-group"><label>Categoría</label><select class="filter-select" id="filter-categoria"><option value="">Todas</option></select></div>
+      <div class="filter-divider"></div>
+      <div class="filter-group"><label>Centro</label><select class="filter-select" id="filter-centro"><option value="">Todos</option></select></div>
+      <div class="filter-divider"></div>
+      <div class="filter-group"><label>Staff</label><select class="filter-select" id="filter-staff"><option value="">Todos</option></select></div>
+      <div class="filter-divider"></div>
+      <div class="filter-group"><label>Periodo</label><select class="filter-select" id="filter-periodo">
+        <option value="">Todo</option>
+        <option value="last_week">Última semana</option>
+        <option value="last_fortnight">Última quincena</option>
+        <option value="last_month">Último mes</option>
+        <option value="last_quarter">Último trimestre</option>
+        <option value="last_semester">Último semestre</option>
+        <option value="last_year">Último año</option>
+      </select></div>
+    </div>
+
+    <!-- PAGE: Dashboard -->
+    <div class="page active" id="page-dashboard">
+      <div id="kpi-sections"></div>
+      <div class="charts-grid">
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Ventas por categoría</div><div class="chart-card-subtitle">Solo completadas (generan ingreso)</div></div></div><div class="chart-container-sm"><canvas id="chart-category"></canvas></div></div>
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Ingresos mensuales</div><div class="chart-card-subtitle">Solo completadas (generan ingreso)</div></div><div class="chart-toggle"><button class="toggle-btn active" data-view="general" onclick="setTimelineView('general')">General</button><button class="toggle-btn" data-view="branch" onclick="setTimelineView('branch')">Por sucursal</button></div></div><div class="chart-container-sm"><canvas id="chart-timeline"></canvas></div></div>
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Top servicios</div><div class="chart-card-subtitle">Solo completadas (generan ingreso)</div></div></div><div class="chart-container-sm"><canvas id="chart-services"></canvas></div></div>
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Citas completadas por estilista</div><div class="chart-card-subtitle">Solo completadas = generan ingreso</div></div></div><div class="chart-container-sm"><canvas id="chart-staff"></canvas></div></div>
+      </div>
+      <div class="table-card">
+        <div class="chart-card-header"><div><div class="chart-card-title">Rendimiento por empleada</div><div class="chart-card-subtitle">Completadas = generan $ · Canceladas = oportunidad perdida</div></div></div>
+        <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Empleada</th><th>Citas</th><th>Ventas totales</th><th>Ticket promedio</th><th>Prom/día</th><th>Prom/semana</th><th>Cancelaciones</th><th>% Cancelación</th></tr></thead><tbody id="staff-body"></tbody></table></div>
+      </div>
+      <div class="table-card">
+        <div class="chart-card-header"><div><div class="chart-card-title">Citas recientes</div><div class="chart-card-subtitle">Completada = genera $ · Cancelada = sin ingreso</div></div></div>
+        <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Cliente</th><th>Servicio</th><th>Estilista</th><th>Hora</th><th>Estado</th><th>Total</th></tr></thead><tbody id="table-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PAGE: Citas -->
+    <div class="page" id="page-citas">
+      <div class="section-header"><div class="section-title">Citas</div><div class="section-subtitle">Todas las citas registradas</div></div>
+      <div class="kpi-grid" id="citas-stats"></div>
+      <div class="table-card">
+        <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Cliente</th><th>Servicio</th><th>Estilista</th><th>Fecha</th><th>Hora</th><th>Estado</th><th>Total</th></tr></thead><tbody id="citas-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PAGE: Clientes -->
+    <div class="page" id="page-clientes">
+      <div class="section-header"><div class="section-title">Clientes</div><div class="section-subtitle">Base de clientes del salón</div></div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon green"><i class="ph-bold ph-users-three"></i></div></div><div class="kpi-value" id="cli-total">--</div><div class="kpi-label">Total clientes</div></div>
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon blue"><i class="ph-bold ph-user-plus"></i></div></div><div class="kpi-value" id="cli-nuevos">--</div><div class="kpi-label">Clientes nuevos</div></div>
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon purple"><i class="ph-bold ph-repeat"></i></div></div><div class="kpi-value" id="cli-recurrentes">--</div><div class="kpi-label">Recurrentes</div></div>
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon amber"><i class="ph-bold ph-currency-dollar"></i></div></div><div class="kpi-value" id="cli-gasto-prom">--</div><div class="kpi-label">Gasto promedio</div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Cliente</th><th>Citas</th><th>Total gastado</th><th>Ticket promedio</th><th>Última visita</th></tr></thead><tbody id="clientes-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PAGE: Staff -->
+    <div class="page" id="page-staff">
+      <div class="section-header"><div class="section-title">Equipo Beauty</div><div class="section-subtitle">Gestión de colaboradores y rendimiento</div></div>
+      <div class="staff-grid" id="staff-grid"><div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--text-tertiary)">Cargando empleadas...</div></div>
+      <div style="height:32px"></div>
+      <div class="section-header"><div class="section-title">Rendimiento por sucursal</div><div class="section-subtitle">Desempeño detallado de cada empleada por centro</div></div>
+      <div class="filter-row" style="margin-bottom:16px">
+        <select id="staff-branch-filter" class="filter-select" style="max-width:320px">
+          <option value="">Todas las sucursales</option>
+          <option value="Beauty & Spa (Centro)">Centro</option>
+          <option value="Beauty & Spa (Norte)">Norte</option>
+          <option value="Beauty & Spa (Sur)">Sur</option>
+        </select>
+        <select id="staff-tipo-filter" class="filter-select" style="max-width:200px">
+          <option value="todas">Todas</option>
+          <option value="actual">Staff actual</option>
+          <option value="ex">Ex-colaboradoras</option>
+        </select>
+      </div>
+      <div class="table-card">
+        <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Empleada</th><th>Sucursal</th><th>Citas</th><th>Ventas</th><th>Ticket prom</th><th>Horas</th><th>Cancelaciones</th><th>Utilización</th></tr></thead><tbody id="staff-branch-body"><tr><td colspan="8" style="text-align:center;color:var(--text-tertiary);padding:32px">Cargando...</td></tr></tbody></table></div>
+      </div>
+      <!-- Cancelaciones Analysis -->
+      <div class="section-header" style="margin-top:32px">
+        <div><h2>Análisis de Cancelaciones</h2><p class="subtitle">Rate de cancelación e ingresos perdidos por empleada</p></div>
+      </div>
+      <div class="kpi-row" id="cancel-kpis"></div>
+      <div class="charts-row">
+        <div class="chart-card"><div class="chart-container-sm"><canvas id="chart-cancel-rate"></canvas></div></div>
+        <div class="chart-card"><div class="chart-container-sm"><canvas id="chart-cancel-loss"></canvas></div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-wrapper"><table class="data-table" id="cancel-table" data-sortable><thead><tr><th>Empleada</th><th>Completadas</th><th>Canceladas</th><th>Total</th><th>Cancel rate</th><th>Ingresos completadas</th><th>Ingresos perdidos</th><th>Lucro cesante est.</th></tr></thead><tbody id="cancel-body"><tr><td colspan="8" style="text-align:center;color:var(--text-tertiary);padding:32px">Cargando...</td></tr></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PAGE: Salon -->
+    <div class="page" id="page-salon">
+      <div class="section-header"><div class="section-title">Uso del Salón</div><div class="section-subtitle">Recursos, ocupación y horas pico</div></div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon blue"><i class="ph-bold ph-chair"></i></div></div><div class="kpi-value" id="salon-rec-total">--</div><div class="kpi-label">Recursos totales</div></div>
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon green"><i class="ph-bold ph-check-circle"></i></div></div><div class="kpi-value" id="salon-rec-usados">--</div><div class="kpi-label">Usados hoy</div></div>
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon accent"><i class="ph-bold ph-calendar-check"></i></div></div><div class="kpi-value" id="salon-citas-hoy">--</div><div class="kpi-label">Citas hoy</div></div>
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon purple"><i class="ph-bold ph-trend-up"></i></div></div><div class="kpi-value" id="salon-roi">--</div><div class="kpi-label">ROI aprox / hora</div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Uso por tipo</div><div class="chart-card-subtitle">Mesas vs Sillones</div></div></div><div class="chart-container-sm"><canvas id="chart-recurso-tipo"></canvas></div></div>
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Horas pico</div><div class="chart-card-subtitle">Horarios con más citas</div></div></div><div class="chart-container-sm"><canvas id="chart-horas-pico"></canvas></div></div>
+      </div>
+      <div class="table-card">
+        <div class="chart-card-header"><div><div class="chart-card-title">Recursos más usados</div><div class="chart-card-subtitle">Detalle por recurso y empleada</div></div></div>
+        <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Recurso</th><th>Sucursal</th><th>Citas</th><th>Horas</th><th>Ventas</th><th>Staff principal</th></tr></thead><tbody id="salon-body"></tbody></table></div>
+      </div>
+      <div class="table-card">
+        <div class="chart-card-header"><div><div class="chart-card-title">Rendimiento por sucursal</div><div class="chart-card-subtitle">Comparativa de ventas, citas y ROI por centro</div></div></div>
+        <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Sucursal</th><th>Citas</th><th>Ventas totales</th><th>Ticket prom</th><th>Clientes únicos</th><th>Horas recurso</th><th>Cancelaciones</th><th>ROI aprox</th></tr></thead><tbody id="salon-branch-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PAGE: Sucursales -->
+    <div class="page" id="page-sucursales">
+      <div class="section-header"><div class="section-title">Sucursales</div><div class="section-subtitle">Comparativa completa de rendimiento por centro</div></div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon blue"><i class="ph-bold ph-buildings"></i></div></div><div class="kpi-value" id="suc-total">--</div><div class="kpi-label">Sucursales</div></div>
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon green"><i class="ph-bold ph-currency-dollar"></i></div></div><div class="kpi-value" id="suc-ventas">--</div><div class="kpi-label">Ventas totales</div></div>
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon red"><i class="ph-bold ph-credit-card"></i></div></div><div class="kpi-value" id="suc-costos">--</div><div class="kpi-label">Gastos operativos</div></div>
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon orange"><i class="ph-bold ph-users"></i></div></div><div class="kpi-value" id="suc-nomina">--</div><div class="kpi-label">Nómina estimada</div></div>
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon accent"><i class="ph-bold ph-trend-up"></i></div></div><div class="kpi-value" id="suc-roi">--</div><div class="kpi-label">ROI prom / hora</div></div>
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon purple"><i class="ph-bold ph-users-three"></i></div></div><div class="kpi-value" id="suc-clientes">--</div><div class="kpi-label">Clientes totales</div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Ventas por sucursal</div><div class="chart-card-subtitle">Comparativa de ingresos</div></div></div><div class="chart-container-sm"><canvas id="chart-suc-ventas"></canvas></div></div>
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Distribución de citas</div><div class="chart-card-subtitle">% de citas por centro</div></div></div><div class="chart-container-sm"><canvas id="chart-suc-citas"></canvas></div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">ROI por hora</div><div class="chart-card-subtitle">Ingreso por hora por sucursal</div></div></div><div class="chart-container-sm"><canvas id="chart-suc-roi"></canvas></div></div>
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Cancelaciones</div><div class="chart-card-subtitle">Tasa de cancelación por centro</div></div></div><div class="chart-container-sm"><canvas id="chart-suc-cancel"></canvas></div></div>
+      </div>
+      <div class="table-card">
+        <div class="chart-card-header"><div><div class="chart-card-title">Detalle por sucursal</div><div class="chart-card-subtitle">Métricas completas de cada centro</div></div><button class="btn btn-secondary" onclick="exportSucursales()" style="gap:6px"><i class="ph-bold ph-download"></i> Exportar CSV</button></div>
+        <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Sucursal</th><th>Citas</th><th>Ventas totales</th><th>Gastos ops</th><th>Nómina</th><th>Utilidad</th><th>Margen</th><th>Ticket prom</th><th>Clientes únicos</th><th>Horas recurso</th><th>Cancelaciones</th><th>% Cancel</th><th>ROI / hora</th><th>Staff</th></tr></thead><tbody id="sucursales-body"><tr><td colspan="14" style="text-align:center;color:var(--text-tertiary);padding:32px">Cargando...</td></tr></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PAGE: Ventas -->
+    <div class="page" id="page-ventas">
+      <div class="section-header"><div class="section-title">Ventas</div><div class="section-subtitle">Análisis de ingresos y rendimiento</div></div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon green"><i class="ph-bold ph-currency-dollar"></i></div></div><div class="kpi-value" id="ven-total">--</div><div class="kpi-label">Ventas totales</div></div>
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon blue"><i class="ph-bold ph-receipt"></i></div></div><div class="kpi-value" id="ven-promedio">--</div><div class="kpi-label">Ticket promedio</div></div>
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon purple"><i class="ph-bold ph-calendar-check"></i></div></div><div class="kpi-value" id="ven-citas">--</div><div class="kpi-label">Total citas</div></div>
+        <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon amber"><i class="ph-bold ph-trend-up"></i></div></div><div class="kpi-value" id="ven-mejor-cat">--</div><div class="kpi-label">Mejor categoría</div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Ventas por categoría</div><div class="chart-card-subtitle">Solo completadas (generan ingreso)</div></div></div><div class="chart-container-sm"><canvas id="chart-ven-categoria"></canvas></div></div>
+        <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Top servicios</div><div class="chart-card-subtitle">Solo completadas (generan ingreso)</div></div></div><div class="chart-container-sm"><canvas id="chart-ven-servicios"></canvas></div></div>
+      </div>
+      <div class="table-card">
+        <div class="chart-card-header">
+          <div><div class="chart-card-title">Distribución completa de servicios</div><div class="chart-card-subtitle">Todos los servicios con ventas, citas y ticket promedio</div></div>
+          <button class="btn btn-secondary" onclick="toggleServicios()" style="gap:6px"><i class="ph-bold ph-list"></i> <span id="servicios-toggle-text">Ver todos</span></button>
+        </div>
+        <div class="table-wrapper" id="servicios-table-wrapper" style="display:none">
+          <table class="data-table" data-sortable><thead><tr><th>Servicio</th><th>Categoría</th><th>Citas</th><th>Ventas totales</th><th>Ticket prom</th><th>Tiempo prom</th></tr></thead><tbody id="servicios-all-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: Comisiones -->
+    <div class="page" id="page-comisiones">
+      <div class="section-header"><div class="section-title">Comisiones</div><div class="section-subtitle">Rendimiento y compensación por empleada</div></div>
+      <div class="table-card">
+        <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Empleada</th><th>Citas</th><th>Ventas totales</th><th>Ticket promedio</th><th>Comisión (10%)</th><th>Cancelaciones</th></tr></thead><tbody id="comisiones-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PAGE: Rentabilidad -->
+    <div class="page" id="page-rentabilidad">
+      <div class="section-header"><div class="section-title">Rentabilidad</div><div class="section-subtitle">Estado de resultados estimado por sucursal y empleada</div></div>
+      <div class="info-card" style="margin-bottom:16px;padding:12px 16px;font-size:13px;color:var(--text-secondary);background:var(--surface-secondary);border-radius:8px">
+        <i class="ph-bold ph-info" style="margin-right:8px"></i>
+        Gastos operativos estimados al 30% · Nómina estimada al 22.5% · Margen de utilidad ≈ 47.5%
+      </div>
+      <div class="kpi-row" id="rent-kpis"></div>
+      <div class="charts-row">
+        <div class="chart-card"><div class="chart-container-sm"><canvas id="chart-rent-branch"></canvas></div></div>
+        <div class="chart-card"><div class="chart-container-sm"><canvas id="chart-rent-staff"></canvas></div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-card-header">
+          <div><div class="table-card-title">Rentabilidad por sucursal</div><div class="table-card-subtitle">Ingresos, costos y utilidad estimada por centro</div></div>
+        </div>
+        <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Sucursal</th><th>Citas</th><th>Ingresos</th><th>Costos ops (30%)</th><th>Nómina (22.5%)</th><th>Utilidad neta</th><th>Margen</th></tr></thead><tbody id="rent-branch-body"></tbody></table></div>
+      </div>
+      <div class="table-card">
+        <div class="table-card-header">
+          <div><div class="table-card-title">Rentabilidad por empleada</div><div class="table-card-subtitle">Contribución individual a la utilidad del negocio</div></div>
+        </div>
+        <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Empleada</th><th>Citas</th><th>Ingresos</th><th>Costos ops</th><th>Nómina</th><th>Utilidad generada</th><th>Margen</th></tr></thead><tbody id="rent-staff-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PAGE: Inventario -->
+    <div class="page" id="page-inventario">
+      <div class="section-header"><div class="section-title">Recursos / Estaciones</div><div class="section-subtitle">Uso y rendimiento de cada estación del salón</div></div>
+      <div class="kpi-grid" id="inv-stats"></div>
+      <div class="table-card">
+        <div class="table-card-header">
+          <div><div class="table-card-title">Detalle por estación</div><div class="table-card-subtitle">Recursos con citas, horas y ventas</div></div>
+          <div class="chart-toggle"><button class="toggle-btn active" data-invview="general" onclick="setInvView('general')">General</button><button class="toggle-btn" data-invview="centro" onclick="setInvView('centro')">Por sucursal</button></div>
+        </div>
+        <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Recurso</th><th>Sucursal</th><th>Citas</th><th>Horas</th><th>Ventas</th><th>Ticket prom</th><th>Staff top (citas)</th></tr></thead><tbody id="inventario-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PAGE: Reportes -->
+    <div class="page" id="page-reportes">
+      <div class="section-header"><div class="section-title">Reportes</div><div class="section-subtitle">Resumen ejecutivo con comparación vs período anterior</div></div>
+      <div class="kpi-row" id="report-kpis"></div>
+      <div class="charts-row">
+        <div class="chart-card"><div class="chart-container-sm"><canvas id="chart-report-trend"></canvas></div></div>
+        <div class="chart-card"><div class="chart-container-sm"><canvas id="chart-report-comparison"></canvas></div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-card-header">
+          <div><div class="table-card-title">Comparación vs período anterior</div><div class="table-card-subtitle" id="report-period-label">Selecciona un período en los filtros globales</div></div>
+          <button class="btn btn-secondary" onclick="exportReportCSV()" style="gap:6px"><i class="ph-bold ph-download"></i> Exportar CSV</button>
+        </div>
+        <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Métrica</th><th>Período actual</th><th>Período anterior</th><th>Cambio</th><th>Tendencia</th></tr></thead><tbody id="report-compare-body"><tr><td colspan="5" style="text-align:center;color:var(--text-tertiary);padding:32px">Selecciona un período en los filtros globales (ej: Último mes)</td></tr></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PAGE: Config -->
+    <div class="page" id="page-config">
+      <div class="section-header"><div class="section-title">Configuración</div><div class="section-subtitle">Ajustes financieros del dashboard</div></div>
+      <div class="kpi-row" id="config-current"></div>
+      <div class="section-header" style="margin-top:24px"><div><h2>Parámetros financieros</h2><p class="subtitle">Estos valores se usan en Rentabilidad y Reportes</p></div></div>
+      <div class="settings-card">
+        <div class="setting-row"><div><div class="setting-label">Comisión por empleada</div><div class="setting-desc">Porcentaje de las ventas que recibe la empleada como comisión</div></div><input type="number" id="cfg-comision" class="setting-input" min="0" max="100" step="0.5"><span class="setting-suffix">%</span></div>
+        <div class="setting-row"><div><div class="setting-label">Costos operativos</div><div class="setting-desc">Porcentaje de ingresos destinado a renta, materiales, servicios, etc.</div></div><input type="number" id="cfg-costos" class="setting-input" min="0" max="100" step="0.5"><span class="setting-suffix">%</span></div>
+        <div class="setting-row"><div><div class="setting-label">Nómina</div><div class="setting-desc">Porcentaje de ingresos destinado a salarios y prestaciones</div></div><input type="number" id="cfg-nomina" class="setting-input" min="0" max="100" step="0.5"><span class="setting-suffix">%</span></div>
+        <button class="btn-primary" onclick="saveConfig()" style="margin-top:16px;align-self:flex-end"><i class="ph-bold ph-floppy-disk"></i> Guardar cambios</button>
+      </div>
+      <div class="section-header" style="margin-top:24px"><div><h2>Staff</h2><p class="subtitle">Perfiles del personal registrado (staff_config.json)</p></div></div>
+      <div class="table-card">
+        <div class="table-wrapper" style="max-height:400px;overflow-y:auto"><table class="data-table" data-sortable><thead><tr><th>Nombre</th><th>Rol</th><th>Contacto</th><th>Teléfono</th><th>Rating</th><th>Permiso</th></tr></thead><tbody id="config-staff-body"><tr><td colspan="6" style="text-align:center;color:var(--text-tertiary);padding:32px">Cargando...</td></tr></tbody></table></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal: Expandir gráfico -->
+<div class="chart-expand-overlay" id="chart-expand" onclick="if(event.target==this)closeExpandChart()">
+  <div class="chart-expand-container">
+    <button class="chart-expand-close" onclick="closeExpandChart()" aria-label="Cerrar"><i class="ph-bold ph-x"></i></button>
+    <canvas id="chart-expand-canvas"></canvas>
+  </div>
+</div>
+
+<!-- Modal: Nueva Cita -->
+<div class="modal-overlay" id="modal-cita" style="display:none" onclick="if(event.target==this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title">Nueva Cita</div><div class="modal-subtitle">Registra una nueva cita en el sistema</div></div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Cerrar"><i class="ph-bold ph-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Cliente</label><input type="text" id="cita-cliente" class="form-input" placeholder="Nombre del cliente"></div>
+        <div class="form-group"><label>Servicio</label><select id="cita-servicio" class="form-input"><option value="">Seleccionar...</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Empleada</label><select id="cita-staff" class="form-input"><option value="">Seleccionar...</option></select></div>
+        <div class="form-group"><label>Sucursal</label><select id="cita-centro" class="form-input"><option value="">Seleccionar...</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Fecha</label><input type="date" id="cita-fecha" class="form-input"></div>
+        <div class="form-group"><label>Hora</label><input type="time" id="cita-hora" class="form-input"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:1"><label>Notas</label><input type="text" id="cita-notas" class="form-input" placeholder="Opcional"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="submitCita()"><i class="ph-bold ph-check"></i> Registrar Cita</button>
+    </div>
+  </div>
+</div>
+
+<!-- Chatbot Widget -->
+<div class="chat-widget" id="chat-widget">
+  <button class="chat-toggle" id="chat-toggle" aria-label="Abrir chat" onclick="toggleChat()">
+    <i class="ph-bold ph-chat-circle-dots"></i>
+    <span class="chat-badge" id="chat-badge">1</span>
+  </button>
+  <div class="chat-panel" id="chat-panel">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <div class="chat-avatar">🤖</div>
+        <div>
+          <div class="chat-title">Asistente IA</div>
+          <div class="chat-status"><span class="chat-status-dot"></span>En línea</div>
+        </div>
+      </div>
+      <button class="chat-close" onclick="toggleChat()" aria-label="Cerrar chat"><i class="ph-bold ph-x"></i></button>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg bot">
+        <div class="chat-bubble bot">
+          ¡Hola! Soy tu asistente de datos. Pregúntame sobre ventas, staff, cancelaciones o tendencias y te contaré la historia que hay detrás de los números. 📊
+          <div class="chat-meta">Ahora</div>
+        </div>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" class="chat-input" placeholder="Escribe tu pregunta..." maxlength="500" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()" aria-label="Enviar"><i class="ph-bold ph-paper-plane-right"></i></button>
+    </div>
+    <div class="chat-disclaimer">Powered by OpenRouter · Fallback local</div>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
