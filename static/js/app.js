@@ -900,9 +900,15 @@ function expandChart(canvasId) {
   }
 
   overlay.style.display = "flex";
-  container.innerHTML = '<canvas id="chart-expand-canvas" style="width:100%;height:100%"></canvas>';
+  // Preservar boton X: remover solo el canvas anterior, crear nuevo
+  const oldCanvas = container.querySelector("#chart-expand-canvas");
+  if (oldCanvas) oldCanvas.remove();
+  const newCanvas = document.createElement("canvas");
+  newCanvas.id = "chart-expand-canvas";
+  newCanvas.style.cssText = "width:100%;height:100%";
+  container.appendChild(newCanvas);
 
-  const ctx = document.getElementById("chart-expand-canvas").getContext("2d");
+  const ctx = newCanvas.getContext("2d");
   const orig = chart.data;
 
   const data = {
@@ -961,8 +967,6 @@ function closeExpandChart() {
     window._expandedChart.destroy();
   }
   window._expandedChart = null;
-  const container = document.querySelector(".chart-expand-container");
-  container.innerHTML = '<canvas id="chart-expand-canvas"></canvas>';
   document.getElementById("chart-expand").style.display = "none";
 }
 
@@ -1097,6 +1101,8 @@ function filterTable(tbodyId, query) {
   temp.innerHTML = _tableOriginalData[tbodyId];
   const rows = temp.querySelectorAll("tr");
   let visible = 0;
+
+  tbody.innerHTML = ""; // Limpiar antes de agregar filtradas
 
   rows.forEach(row => {
     const text = row.textContent.toLowerCase();
