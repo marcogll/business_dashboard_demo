@@ -184,18 +184,22 @@ function setTimelineView(view) {
 async function loadStaffTable() {
   const r = await fetch("/api/staff_performance?"+getQS());
   const d = await r.json();
+  clearTableFilter("staff-body");
   document.getElementById("staff-body").innerHTML = d.map(r => {
     const cp = r.citas > 0 ? ((r.canceladas/r.citas)*100).toFixed(1) : "0.0";
     return `<tr><td><strong>${r.miembro_equipo}</strong></td><td>${r.citas}</td><td><strong>${fmtCurrency(r.ventas)}</strong></td><td>${fmtCurrency(r.ticket_prom)}</td><td>${r.avg_diario || "—"}</td><td>${r.avg_semanal || "—"}</td><td>${r.canceladas}</td><td>${cp}%</td></tr>`;
   }).join("");
+  applyActiveSearch("staff-body");
 }
 
 async function loadTable() {
   const r = await fetch("/api/appointments?"+getQS());
   const d = await r.json();
+  clearTableFilter("table-body");
   document.getElementById("table-body").innerHTML = d.map(r =>
     `<tr><td><strong>${r.cliente}</strong></td><td>${r.servicio}</td><td>${r.miembro_equipo}</td><td style="color:var(--text-secondary)">${r.franja_horaria?r.franja_horaria.split("-")[0]:"—"}</td><td>${statusBadge(r._status_normalized)}</td><td><strong>${fmtCurrency(r.ventas_netas)}</strong></td></tr>`
   ).join("");
+  applyActiveSearch("table-body");
 }
 
 async function loadCitas() {
@@ -213,9 +217,11 @@ async function loadCitas() {
   `).join("") + `
     <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon blue"><i class="ph-bold ph-calendar-blank"></i></div></div><div class="kpi-value">${st.total}</div><div class="kpi-label">Total</div></div>
   `;
+  clearTableFilter("citas-body");
   document.getElementById("citas-body").innerHTML = d.map(r =>
     `<tr><td><strong>${r.cliente}</strong></td><td>${r.servicio}</td><td>${r.miembro_equipo}</td><td style="color:var(--text-secondary)">${r.fecha_programada}</td><td style="color:var(--text-secondary)">${r.franja_horaria?r.franja_horaria.split("-")[0]:"—"}</td><td>${statusBadge(r._status_normalized)}</td><td><strong>${fmtCurrency(r.ventas_netas)}</strong></td></tr>`
   ).join("");
+  applyActiveSearch("citas-body");
 }
 
 async function loadClientes() {
@@ -233,9 +239,11 @@ async function loadClientes() {
   document.getElementById("cli-recurrentes").textContent = recurrentes;
   document.getElementById("cli-gasto-prom").textContent = fmtCurrency(k.ticket_promedio);
   const sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]).slice(0,50);
+  clearTableFilter("clientes-body");
   document.getElementById("clientes-body").innerHTML = sorted.map(([name, cnt]) =>
     `<tr><td><strong>${name}</strong></td><td>${cnt}</td><td>--</td><td>--</td><td>--</td></tr>`
   ).join("");
+  applyActiveSearch("clientes-body");
 }
 
 async function loadStaffProfiles() {
@@ -244,7 +252,8 @@ async function loadStaffProfiles() {
   const r = await fetch("/api/staff/profiles?"+getQS());
   const d = await r.json();
   const stars = r => "★".repeat(Math.floor(r)) + (r%1>=0.5?"½":"") + "☆".repeat(5-Math.ceil(r));
-  g.innerHTML = d.map(s => `
+  delete _cardOriginalData["staff-grid"];
+  const html = d.map(s => `
     <div class="staff-card">
       <div class="staff-avatar ${avatarColor(s.miembro_equipo)}">${initials(s.miembro_equipo)}</div>
       <div class="staff-info">
@@ -268,6 +277,12 @@ async function loadStaffProfiles() {
       </div>
     </div>
   `).join("");
+  g.innerHTML = html;
+  _cardOriginalData["staff-grid"] = html;
+  const searchInput = document.querySelector("#page-staff .table-search-input[placeholder*='colaboradora']");
+  if (searchInput && searchInput.value) {
+    filterCards("staff-grid", searchInput.value);
+  }
   loadStaffBranch();
 }
 
@@ -288,14 +303,18 @@ async function loadSalon() {
   ["recursoTipo","horasPico"].forEach(k => { if(state.charts[k]) state.charts[k].destroy(); });
   state.charts.recursoTipo = mkChart("chart-recurso-tipo","bar",{labels:usage.por_tipo.map(r=>r.tipo),datasets:[{data:usage.por_tipo.map(r=>r.citas),backgroundColor:chartColors,borderWidth:0,borderRadius:4}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}});
   state.charts.horasPico = mkChart("chart-horas-pico","bar",{labels:usage.horas_pico.map(r=>r.hora),datasets:[{data:usage.horas_pico.map(r=>r.citas),backgroundColor:chartColors,borderWidth:0,borderRadius:4}]},{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}});
+  clearTableFilter("salon-body");
   document.getElementById("salon-body").innerHTML = resources.map(r => {
     const top = r.staff.slice(0,2).map(s=>s.nombre).join(", ");
     return `<tr><td><strong>${r.recurso}</strong></td><td>${r.centro}</td><td>${r.total_citas}</td><td>${r.total_horas}h</td><td><strong>${fmtCurrency(r.total_ventas)}</strong></td><td style="color:var(--text-secondary);font-size:12px">${top}</td></tr>`;
   }).join("");
+  applyActiveSearch("salon-body");
+  clearTableFilter("salon-branch-body");
   document.getElementById("salon-branch-body").innerHTML = branches.map(b => {
     const roi = b.minutos > 0 ? "$" + ((b.ventas / b.minutos) * 60).toFixed(0) + "/h" : "$0/h";
     return `<tr><td><strong>${b.centro}</strong></td><td>${b.citas}</td><td><strong>${fmtCurrency(b.ventas)}</strong></td><td>${fmtCurrency(b.ticket_prom)}</td><td>${b.clientes}</td><td>${b.horas}h</td><td>${b.canceladas}</td><td><strong>${roi}</strong></td></tr>`;
   }).join("");
+  applyActiveSearch("salon-branch-body");
 }
 
 async function loadStaffBranch() {
@@ -306,9 +325,17 @@ async function loadStaffBranch() {
   let rows = filter ? d.filter(s => s.centro === filter) : d;
   if (tipo === "actual") rows = rows.filter(s => s.es_real);
   else if (tipo === "ex") rows = rows.filter(s => !s.es_real);
-  document.getElementById("staff-branch-body").innerHTML = rows.map(s => {
+  const html = rows.map(s => {
     return `<tr><td><strong>${s.miembro_equipo}</strong>${s.es_real?"":" <span style=\"font-size:10px;color:var(--text-tertiary)\">EX</span>"}</td><td>${s.centro}</td><td>${s.citas}</td><td><strong>${fmtCurrency(s.ventas)}</strong></td><td>${fmtCurrency(s.ticket_prom)}</td><td>${s.horas}h</td><td>${s.canceladas}</td><td>${s.utilizacion}%</td></tr>`;
   }).join("");
+  document.getElementById("staff-branch-body").innerHTML = html;
+  // Guardar como original para el buscador
+  _tableOriginalData["staff-branch-body"] = html;
+  // Aplicar búsqueda activa si existe
+  const searchInput = document.querySelector("#page-staff .table-search-input");
+  if (searchInput && searchInput.value) {
+    filterTable("staff-branch-body", searchInput.value);
+  }
 }
 
 async function loadSucursales() {
@@ -338,11 +365,13 @@ async function loadSucursales() {
   state.charts.sucCitas = mkChart("chart-suc-citas","doughnut",{labels:merged.map(b=>b.centro),datasets:[{data:merged.map(b=>b.citas),backgroundColor:chartColors2.slice(0,merged.length),borderWidth:0}]},{cutout:"65%",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{display:true,color:"#475569",font:{size:9,weight:"bold"},formatter:v=>v.toLocaleString()}}});
   state.charts.sucRoi = mkChart("chart-suc-roi","bar",{labels:merged.map(b=>b.centro),datasets:[{data:merged.map(b=>+(b.ventas/b.horas).toFixed(0)),backgroundColor:chartColors2.slice(0,merged.length),borderWidth:0,borderRadius:4}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{display:true,color:"#475569",font:{size:9,weight:"bold"},formatter:v=>"$"+v.toLocaleString(),anchor:"end",align:"top",offset:2}}});
   state.charts.sucCancel = mkChart("chart-suc-cancel","bar",{labels:merged.map(b=>b.centro),datasets:[{data:merged.map(b=>+((b.canceladas/b.citas)*100).toFixed(1)),backgroundColor:chartColors2.slice(0,merged.length),borderWidth:0,borderRadius:4}]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{display:true,color:"#475569",font:{size:9,weight:"bold"},formatter:v=>v+"%",anchor:"end",align:"top",offset:2}}});
+  clearTableFilter("sucursales-body");
   document.getElementById("sucursales-body").innerHTML = merged.map(b => {
     const roi = b.horas > 0 ? "$" + (b.ventas / b.horas).toFixed(0) + "/h" : "$0/h";
     const pct = b.citas > 0 ? ((b.canceladas / b.citas) * 100).toFixed(1) + "%" : "0%";
     return `<tr><td><strong>${b.centro}</strong></td><td>${b.citas}</td><td><strong>${fmtCurrency(b.ventas)}</strong></td><td style="color:var(--red)">${fmtCurrency(b.costos_ops)}</td><td style="color:var(--orange)">${fmtCurrency(b.nomina)}</td><td><strong style="color:var(--green)">${fmtCurrency(b.utilidad)}</strong></td><td>${b.margen}%</td><td>${fmtCurrency(b.ticket_prom)}</td><td>${b.clientes}</td><td>${b.horas}h</td><td>${b.canceladas}</td><td>${pct}</td><td><strong>${roi}</strong></td><td>${b.recursos}</td></tr>`;
   }).join("");
+  applyActiveSearch("sucursales-body");
 }
 
 function exportSucursales() {
@@ -377,7 +406,14 @@ async function loadVentas() {
   ["venCat","venSv"].forEach(k => { if(state.charts[k]) state.charts[k].destroy(); });
   state.charts.venCat = mkChart("chart-ven-categoria","doughnut",{labels:cd.labels,datasets:[{data:cd.values,backgroundColor:chartColors,borderWidth:0}]},{cutout:"72%",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}});
   state.charts.venSv = mkChart("chart-ven-servicios","bar",{labels:svd.labels,datasets:[{data:svd.values,backgroundColor:chartColors.slice(0,svd.labels.length),borderWidth:0,borderRadius:4}]},{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}});
-  fetch("/api/services/all?"+getQS()).then(r=>r.json()).then(d => { window._serviciosAll = d; });
+  fetch("/api/services/all?"+getQS()).then(r=>r.json()).then(d => {
+    window._serviciosAll = d;
+    clearTableFilter("servicios-all-body");
+    document.getElementById("servicios-all-body").innerHTML = d.map(s =>
+      `<tr><td><strong>${s.servicio}</strong></td><td>${s.categoria||"—"}</td><td>${s.citas}</td><td><strong>${fmtCurrency(s.ventas)}</strong></td><td>${fmtCurrency(s.ticket_prom)}</td><td>${s.tiempo_prom} min</td></tr>`
+    ).join("");
+    applyActiveSearch("servicios-all-body");
+  });
 }
 
 function toggleServicios() {
@@ -387,9 +423,11 @@ function toggleServicios() {
     w.style.display = "block";
     t.textContent = "Ocultar";
     if (window._serviciosAll) {
+      clearTableFilter("servicios-all-body");
       document.getElementById("servicios-all-body").innerHTML = window._serviciosAll.map(s =>
         `<tr><td><strong>${s.servicio}</strong></td><td>${s.categoria||"—"}</td><td>${s.citas}</td><td><strong>${fmtCurrency(s.ventas)}</strong></td><td>${fmtCurrency(s.ticket_prom)}</td><td>${s.tiempo_prom} min</td></tr>`
       ).join("");
+      applyActiveSearch("servicios-all-body");
     }
   } else {
     w.style.display = "none";
@@ -405,10 +443,12 @@ async function loadComisiones() {
   const d = await r1.json();
   const cfg = await r2.json();
   const comPct = cfg.comision_porcentaje || 10;
+  clearTableFilter("comisiones-body");
   document.getElementById("comisiones-body").innerHTML = d.map(r => {
     const com = r.ventas * (comPct / 100);
     return `<tr><td><strong>${r.miembro_equipo}</strong></td><td>${r.citas}</td><td><strong>${fmtCurrency(r.ventas)}</strong></td><td>${fmtCurrency(r.ticket_prom)}</td><td><strong>${fmtCurrency(com)}</strong></td><td>${r.canceladas}</td></tr>`;
   }).join("");
+  applyActiveSearch("comisiones-body");
 }
 
 async function loadRentabilidad() {
@@ -422,6 +462,7 @@ async function loadRentabilidad() {
     <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon orange"><i class="ph-bold ph-users"></i></div></div><div class="kpi-value">${fmtCurrency(t.nomina)}</div><div class="kpi-label">Nómina (22.5%)</div></div>
     <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon blue"><i class="ph-bold ph-trend-up"></i></div></div><div class="kpi-value">${fmtCurrency(t.utilidad)}</div><div class="kpi-label">Utilidad neta <span style="color:var(--green);font-size:12px">(${t.margen}%)</span></div></div>
   `;
+  clearTableFilter("rent-branch-body");
   document.getElementById("rent-branch-body").innerHTML = d.by_branch.map(r => `
     <tr>
       <td><strong>${r.centro}</strong></td>
@@ -433,6 +474,8 @@ async function loadRentabilidad() {
       <td>${r.margen}%</td>
     </tr>
   `).join("");
+  applyActiveSearch("rent-branch-body");
+  clearTableFilter("rent-staff-body");
   document.getElementById("rent-staff-body").innerHTML = d.by_staff.map(r => `
     <tr>
       <td><strong>${r.miembro_equipo}</strong> ${r.es_real ? '<span class="badge badge-green">Staff</span>' : '<span class="badge badge-gray">Ex</span>'}</td>
@@ -444,6 +487,7 @@ async function loadRentabilidad() {
       <td>${r.margen}%</td>
     </tr>
   `).join("");
+  applyActiveSearch("rent-staff-body");
   const bLabels = d.by_branch.map(r => r.centro.replace(/^Beauty & Spa \((.*)\)$/, "$1"));
   const chartsInst = window._charts || {};
   if (chartsInst.rentBranch) chartsInst.rentBranch.destroy();
@@ -479,6 +523,7 @@ async function loadReportes() {
   const periodLabel = document.getElementById("filter-periodo");
   const periodText = periodLabel ? periodLabel.options[periodLabel.selectedIndex]?.text || "período seleccionado" : "período seleccionado";
   document.getElementById("report-period-label").textContent = `Comparando: ${periodText}`;
+  clearTableFilter("report-compare-body");
   if (c) {
     const rows = [
       { key: "Ingresos", now: c.ingresos.actual, prev: c.ingresos.anterior, chg: c.ingresos.cambio },
@@ -520,6 +565,7 @@ async function loadReportes() {
   } else {
     document.getElementById("report-compare-body").innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-tertiary);padding:32px">Selecciona un período en los filtros globales (ej: Último mes)</td></tr>';
   }
+  applyActiveSearch("report-compare-body");
 }
 
 function exportReportCSV() {
@@ -565,6 +611,7 @@ async function loadInventario() {
     <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon accent"><i class="ph-bold ph-calendar-check"></i></div></div><div class="kpi-value">${totalCitas}</div><div class="kpi-label">Citas totales</div></div>
     <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon purple"><i class="ph-bold ph-clock"></i></div></div><div class="kpi-value">${totalHoras.toFixed(0)}h</div><div class="kpi-label">Horas de uso</div></div>
   `;
+  clearTableFilter("inventario-body");
   if (isGrouped) {
     document.getElementById("inventario-body").innerHTML = d.data.map(g => {
       const sub = g.resources.map(r => {
@@ -581,6 +628,7 @@ async function loadInventario() {
       return `<tr><td><strong>${r.recurso}</strong></td><td>${r.centro}</td><td>${r.total_citas}</td><td>${r.total_horas}h</td><td><strong>${fmtCurrency(r.total_ventas)}</strong></td><td>${ticket}</td><td style="color:var(--text-secondary);font-size:12px">${top}</td></tr>`;
     }).join("");
   }
+  applyActiveSearch("inventario-body");
 }
 
 async function loadConfig() {
@@ -630,6 +678,7 @@ async function loadCancelaciones() {
     <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon purple"><i class="ph-bold ph-trend-down"></i></div></div><div class="kpi-value">${fmtCurrency(lucroSum)}</div><div class="kpi-label">Lucro cesante est.</div></div>
     <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon blue"><i class="ph-bold ph-users"></i></div></div><div class="kpi-value">${tot}</div><div class="kpi-label">Empleadas</div></div>
   `;
+  clearTableFilter("cancel-body");
   document.getElementById("cancel-body").innerHTML = d.map(r => `
     <tr>
       <td><strong>${r.miembro_equipo}</strong> ${r.es_real ? '<span class="badge badge-green">Staff</span>' : '<span class="badge badge-gray">Ex</span>'}</td>
@@ -642,6 +691,7 @@ async function loadCancelaciones() {
       <td style="color:var(--orange)">${fmtCurrency(r.lucro_cesante)}</td>
     </tr>
   `).join("");
+  applyActiveSearch("cancel-body");
   const top15 = d.slice(0, 15);
   const chartsInst = window._charts || {};
   if (chartsInst.cancelRate) chartsInst.cancelRate.destroy();
@@ -708,6 +758,27 @@ document.addEventListener("DOMContentLoaded", async () => {
       applySidebarState();
     }
   });
+});
+
+// ====== ESC KEY TO CLOSE MODALS ======
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    const expand = document.getElementById("chart-expand");
+    if (expand && expand.style.display === "flex") {
+      closeExpandChart();
+      return;
+    }
+    const modal = document.getElementById("modal-cita");
+    if (modal && modal.style.display !== "none") {
+      closeModal();
+      return;
+    }
+    const chat = document.getElementById("chat-panel");
+    if (chat && chat.classList.contains("open")) {
+      toggleChat();
+      return;
+    }
+  }
 });
 
 themeMedia.addEventListener("change", () => {
@@ -957,6 +1028,90 @@ document.addEventListener("click", function(e) {
   });
   rows.forEach(tr => tbody.appendChild(tr));
 });
+
+// ====== TABLE SEARCH FILTER ======
+const _tableOriginalData = {};
+const _cardOriginalData = {};
+
+function clearTableFilter(tbodyId) {
+  delete _tableOriginalData[tbodyId];
+}
+
+function applyActiveSearch(tbodyId) {
+  const searchInput = document.querySelector(`#${tbodyId}`)?.closest(".table-card")?.querySelector(".table-search-input");
+  if (searchInput && searchInput.value) {
+    filterTable(tbodyId, searchInput.value);
+  }
+}
+
+function filterCards(gridId, query) {
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  const q = query.toLowerCase().trim();
+
+  if (!_cardOriginalData[gridId]) {
+    _cardOriginalData[gridId] = grid.innerHTML;
+  }
+
+  if (!q) {
+    grid.innerHTML = _cardOriginalData[gridId];
+    return;
+  }
+
+  const temp = document.createElement("div");
+  temp.innerHTML = _cardOriginalData[gridId];
+  const cards = temp.querySelectorAll(".staff-card");
+  let visible = 0;
+
+  cards.forEach(card => {
+    const text = card.textContent.toLowerCase();
+    if (text.includes(q)) {
+      grid.appendChild(card);
+      visible++;
+    }
+  });
+
+  if (visible === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--text-tertiary)">No se encontraron resultados</div>';
+  }
+}
+
+function filterTable(tbodyId, query) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+  const q = query.toLowerCase().trim();
+
+  // Guardar datos originales si no existen
+  if (!_tableOriginalData[tbodyId]) {
+    _tableOriginalData[tbodyId] = tbody.innerHTML;
+  }
+
+  // Si la búsqueda está vacía, restaurar todo
+  if (!q) {
+    tbody.innerHTML = _tableOriginalData[tbodyId];
+    return;
+  }
+
+  // Filtrar filas
+  const temp = document.createElement("tbody");
+  temp.innerHTML = _tableOriginalData[tbodyId];
+  const rows = temp.querySelectorAll("tr");
+  let visible = 0;
+
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    if (text.includes(q)) {
+      tbody.appendChild(row);
+      visible++;
+    }
+  });
+
+  // Mostrar mensaje si no hay resultados
+  if (visible === 0) {
+    const colCount = temp.querySelector("tr")?.children.length || 1;
+    tbody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;color:var(--text-tertiary);padding:32px">No se encontraron resultados</td></tr>`;
+  }
+}
 
 
 // ====== CHATBOT ======

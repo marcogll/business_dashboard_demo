@@ -119,10 +119,12 @@
       </div>
       <div class="table-card">
         <div class="chart-card-header"><div><div class="chart-card-title">Rendimiento por empleada</div><div class="chart-card-subtitle">Completadas = generan $ · Canceladas = oportunidad perdida</div></div></div>
+        <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar empleada..." oninput="filterTable('staff-body', this.value)"></div>
         <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Empleada</th><th>Citas</th><th>Ventas totales</th><th>Ticket promedio</th><th>Prom/día</th><th>Prom/semana</th><th>Cancelaciones</th><th>% Cancelación</th></tr></thead><tbody id="staff-body"></tbody></table></div>
       </div>
       <div class="table-card">
         <div class="chart-card-header"><div><div class="chart-card-title">Citas recientes</div><div class="chart-card-subtitle">Completada = genera $ · Cancelada = sin ingreso</div></div></div>
+        <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar por cliente, servicio o estilista..." oninput="filterTable('table-body', this.value)"></div>
         <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Cliente</th><th>Servicio</th><th>Estilista</th><th>Hora</th><th>Estado</th><th>Total</th></tr></thead><tbody id="table-body"></tbody></table></div>
       </div>
     </div>
@@ -132,6 +134,7 @@
       <div class="section-header"><div class="section-title">Citas</div><div class="section-subtitle">Todas las citas registradas</div></div>
       <div class="kpi-grid" id="citas-stats"></div>
       <div class="table-card">
+        <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar por cliente, servicio o estilista..." oninput="filterTable('citas-body', this.value)"></div>
         <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Cliente</th><th>Servicio</th><th>Estilista</th><th>Fecha</th><th>Hora</th><th>Estado</th><th>Total</th></tr></thead><tbody id="citas-body"></tbody></table></div>
       </div>
     </div>
@@ -146,6 +149,7 @@
         <div class="kpi-card"><div class="kpi-header"><div class="kpi-icon amber"><i class="ph-bold ph-currency-dollar"></i></div></div><div class="kpi-value" id="cli-gasto-prom">--</div><div class="kpi-label">Gasto promedio</div></div>
       </div>
       <div class="table-card">
+        <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar cliente..." oninput="filterTable('clientes-body', this.value)"></div>
         <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Cliente</th><th>Citas</th><th>Total gastado</th><th>Ticket promedio</th><th>Última visita</th></tr></thead><tbody id="clientes-body"></tbody></table></div>
       </div>
     </div>
@@ -153,6 +157,7 @@
     <!-- PAGE: Staff -->
     <div class="page" id="page-staff">
       <div class="section-header"><div class="section-title">Equipo Beauty</div><div class="section-subtitle">Gestión de colaboradores y rendimiento</div></div>
+      <div class="table-search" style="margin-bottom:16px"><input type="text" class="table-search-input" placeholder="Buscar colaboradora por nombre, rol o alias..." oninput="filterCards('staff-grid', this.value)"></div>
       <div class="staff-grid" id="staff-grid"><div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--text-tertiary)">Cargando empleadas...</div></div>
       <div style="height:32px"></div>
       <div class="section-header"><div class="section-title">Rendimiento por sucursal</div><div class="section-subtitle">Desempeño detallado de cada empleada por centro</div></div>
@@ -170,6 +175,7 @@
         </select>
       </div>
       <div class="table-card">
+        <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar empleada por nombre..." oninput="filterTable('staff-branch-body', this.value)"></div>
         <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Empleada</th><th>Sucursal</th><th>Citas</th><th>Ventas</th><th>Ticket prom</th><th>Horas</th><th>Cancelaciones</th><th>Utilización</th></tr></thead><tbody id="staff-branch-body"><tr><td colspan="8" style="text-align:center;color:var(--text-tertiary);padding:32px">Cargando...</td></tr></tbody></table></div>
       </div>
       <!-- Cancelaciones Analysis -->
@@ -182,6 +188,7 @@
         <div class="chart-card"><div class="chart-container-sm"><canvas id="chart-cancel-loss"></canvas></div></div>
       </div>
       <div class="table-card">
+        <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar empleada..." oninput="filterTable('cancel-body', this.value)"></div>
         <div class="table-wrapper"><table class="data-table" id="cancel-table" data-sortable><thead><tr><th>Empleada</th><th>Completadas</th><th>Canceladas</th><th>Total</th><th>Cancel rate</th><th>Ingresos completadas</th><th>Ingresos perdidos</th><th>Lucro cesante est.</th></tr></thead><tbody id="cancel-body"><tr><td colspan="8" style="text-align:center;color:var(--text-tertiary);padding:32px">Cargando...</td></tr></tbody></table></div>
       </div>
     </div>
@@ -201,10 +208,12 @@
       </div>
       <div class="table-card">
         <div class="chart-card-header"><div><div class="chart-card-title">Recursos más usados</div><div class="chart-card-subtitle">Detalle por recurso y empleada</div></div></div>
+        <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar recurso o sucursal..." oninput="filterTable('salon-body', this.value)"></div>
         <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Recurso</th><th>Sucursal</th><th>Citas</th><th>Horas</th><th>Ventas</th><th>Staff principal</th></tr></thead><tbody id="salon-body"></tbody></table></div>
       </div>
       <div class="table-card">
         <div class="chart-card-header"><div><div class="chart-card-title">Rendimiento por sucursal</div><div class="chart-card-subtitle">Comparativa de ventas, citas y ROI por centro</div></div></div>
+        <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar sucursal..." oninput="filterTable('salon-branch-body', this.value)"></div>
         <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Sucursal</th><th>Citas</th><th>Ventas totales</th><th>Ticket prom</th><th>Clientes únicos</th><th>Horas recurso</th><th>Cancelaciones</th><th>ROI aprox</th></tr></thead><tbody id="salon-branch-body"></tbody></table></div>
       </div>
     </div>
@@ -230,6 +239,7 @@
       </div>
       <div class="table-card">
         <div class="chart-card-header"><div><div class="chart-card-title">Detalle por sucursal</div><div class="chart-card-subtitle">Métricas completas de cada centro</div></div><button class="btn btn-secondary" onclick="exportSucursales()" style="gap:6px"><i class="ph-bold ph-download"></i> Exportar CSV</button></div>
+        <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar sucursal..." oninput="filterTable('sucursales-body', this.value)"></div>
         <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Sucursal</th><th>Citas</th><th>Ventas totales</th><th>Gastos ops</th><th>Nómina</th><th>Utilidad</th><th>Margen</th><th>Ticket prom</th><th>Clientes únicos</th><th>Horas recurso</th><th>Cancelaciones</th><th>% Cancel</th><th>ROI / hora</th><th>Staff</th></tr></thead><tbody id="sucursales-body"><tr><td colspan="14" style="text-align:center;color:var(--text-tertiary);padding:32px">Cargando...</td></tr></tbody></table></div>
       </div>
     </div>
@@ -253,6 +263,7 @@
           <button class="btn btn-secondary" onclick="toggleServicios()" style="gap:6px"><i class="ph-bold ph-list"></i> <span id="servicios-toggle-text">Ver todos</span></button>
         </div>
         <div class="table-wrapper" id="servicios-table-wrapper" style="display:none">
+          <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar servicio..." oninput="filterTable('servicios-all-body', this.value)"></div>
           <table class="data-table" data-sortable><thead><tr><th>Servicio</th><th>Categoría</th><th>Citas</th><th>Ventas totales</th><th>Ticket prom</th><th>Tiempo prom</th></tr></thead><tbody id="servicios-all-body"></tbody></table>
         </div>
       </div>
@@ -262,6 +273,7 @@
     <div class="page" id="page-comisiones">
       <div class="section-header"><div class="section-title">Comisiones</div><div class="section-subtitle">Rendimiento y compensación por empleada</div></div>
       <div class="table-card">
+        <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar empleada..." oninput="filterTable('comisiones-body', this.value)"></div>
         <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Empleada</th><th>Citas</th><th>Ventas totales</th><th>Ticket promedio</th><th>Comisión (10%)</th><th>Cancelaciones</th></tr></thead><tbody id="comisiones-body"></tbody></table></div>
       </div>
     </div>
@@ -282,12 +294,14 @@
         <div class="table-card-header">
           <div><div class="table-card-title">Rentabilidad por sucursal</div><div class="table-card-subtitle">Ingresos, costos y utilidad estimada por centro</div></div>
         </div>
+        <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar sucursal..." oninput="filterTable('rent-branch-body', this.value)"></div>
         <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Sucursal</th><th>Citas</th><th>Ingresos</th><th>Costos ops (30%)</th><th>Nómina (22.5%)</th><th>Utilidad neta</th><th>Margen</th></tr></thead><tbody id="rent-branch-body"></tbody></table></div>
       </div>
       <div class="table-card">
         <div class="table-card-header">
           <div><div class="table-card-title">Rentabilidad por empleada</div><div class="table-card-subtitle">Contribución individual a la utilidad del negocio</div></div>
         </div>
+        <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar empleada..." oninput="filterTable('rent-staff-body', this.value)"></div>
         <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Empleada</th><th>Citas</th><th>Ingresos</th><th>Costos ops</th><th>Nómina</th><th>Utilidad generada</th><th>Margen</th></tr></thead><tbody id="rent-staff-body"></tbody></table></div>
       </div>
     </div>
@@ -301,6 +315,7 @@
           <div><div class="table-card-title">Detalle por estación</div><div class="table-card-subtitle">Recursos con citas, horas y ventas</div></div>
           <div class="chart-toggle"><button class="toggle-btn active" data-invview="general" onclick="setInvView('general')">General</button><button class="toggle-btn" data-invview="centro" onclick="setInvView('centro')">Por sucursal</button></div>
         </div>
+        <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar recurso o sucursal..." oninput="filterTable('inventario-body', this.value)"></div>
         <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Recurso</th><th>Sucursal</th><th>Citas</th><th>Horas</th><th>Ventas</th><th>Ticket prom</th><th>Staff top (citas)</th></tr></thead><tbody id="inventario-body"></tbody></table></div>
       </div>
     </div>
@@ -318,6 +333,7 @@
           <div><div class="table-card-title">Comparación vs período anterior</div><div class="table-card-subtitle" id="report-period-label">Selecciona un período en los filtros globales</div></div>
           <button class="btn btn-secondary" onclick="exportReportCSV()" style="gap:6px"><i class="ph-bold ph-download"></i> Exportar CSV</button>
         </div>
+        <div class="table-search"><input type="text" class="table-search-input" placeholder="Buscar métrica..." oninput="filterTable('report-compare-body', this.value)"></div>
         <div class="table-wrapper"><table class="data-table" data-sortable><thead><tr><th>Métrica</th><th>Período actual</th><th>Período anterior</th><th>Cambio</th><th>Tendencia</th></tr></thead><tbody id="report-compare-body"><tr><td colspan="5" style="text-align:center;color:var(--text-tertiary);padding:32px">Selecciona un período en los filtros globales (ej: Último mes)</td></tr></tbody></table></div>
       </div>
     </div>
