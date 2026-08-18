@@ -1,4 +1,40 @@
-# Beauty & Spa — Business Dashboard
+<p align="center">
+  <a href="https://soul23.mx">
+    <picture>
+      <source
+        media="(prefers-color-scheme: dark)"
+        srcset="https://raw.githubusercontent.com/marcogll/mg_data_storage/refs/heads/main/soul23/logo/soul23_logo_wh.png">
+      <source
+        media="(prefers-color-scheme: light)"
+        srcset="https://raw.githubusercontent.com/marcogll/mg_data_storage/refs/heads/main/soul23/logo/soul23_logo_blk.png">
+      <img
+        src="https://raw.githubusercontent.com/marcogll/mg_data_storage/refs/heads/main/soul23/logo/soul23_logo_blk.png"
+        width="110"
+        alt="Soul:23">
+    </picture>
+  </a>
+</p>
+
+<h1 align="center">Beauty & Spa — Business Dashboard</h1>
+
+<p align="center">
+  Dashboard de gestión para clínicas de estética, spas y centros de belleza con análisis de ventas, staff y chatbot IA.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3a3a3a?style=flat-square&logo=python&logoColor=white">
+  <img src="https://img.shields.io/badge/Flask-3a3a3a?style=flat-square&logo=flask&logoColor=white">
+  <img src="https://img.shields.io/badge/Chart.js-3a3a3a?style=flat-square&logo=chartdotjs&logoColor=white">
+  <img src="https://img.shields.io/badge/Docker-3a3a3a?style=flat-square&logo=docker&logoColor=white">
+</p>
+
+---
+
+## Description
+
+Dashboard de gestión para clínicas de estética, spas y centros de belleza: KPIs en tiempo real (ventas, citas, ticket promedio, ocupación, rebooking), staff management con rendimiento y comisiones, comparativa multi-sucursal con ROI por ubicación, gráficos interactivos con Chart.js (tema claro/oscuro) y chatbot IA con OpenRouter (modelos free) + fallback narrativo local con protección contra prompt injection y rate limiting.
+
+PWA ready y listo para deploy con Docker Compose.
 
 Dashboard de gestión para clínicas de estética, spas y centros de belleza. Incluye análisis de ventas, rendimiento de staff, cancelaciones, sucursales y un chatbot de IA con storytelling.
 
