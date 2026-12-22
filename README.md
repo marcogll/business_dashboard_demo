@@ -17,6 +17,9 @@
 
 <h1 align="center">Beauty & Spa — Business Dashboard</h1>
 
+
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 <p align="center">
   Dashboard de gestión para clínicas de estética, spas y centros de belleza con análisis de ventas, staff y chatbot IA.
 </p>
